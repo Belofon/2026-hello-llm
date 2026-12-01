@@ -38,7 +38,7 @@ class RawDataImporter(AbstractRawDataImporter):
         Raises:
             TypeError: In case of downloaded dataset is not pd.DataFrame
         """
-        self.raw_data=load_dataset(self._hf_name, split="train").to_pandas()
+        self._raw_data=load_dataset(self._hf_name, split="train").to_pandas()
         if not isinstance(self.raw_data, DataFrame):
             raise TypeError("Not a dataframe")
 
