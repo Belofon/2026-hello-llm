@@ -55,12 +55,29 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         Returns:
             dict: Dataset key properties
         """
+        temp = self._raw_data.replace('', np.nan)
+        temp = temp.dropna(axis=0)
+
+        return {
+            'DS samples': len(self._raw_data),
+            'DS columns': len(self._raw_data.columns),
+            'DS duplicates': int(self._raw_data.duplicated().sum()),
+            'DS empty rows': int((self._raw_data == "").any(axis=1).sum()),
+            'DS min length': int(temp['instruction'].dropna(axis=0).str.len().min()),
+            'DS max length': int(temp['instruction'].dropna(axis=0).str.len().max())
+        }
 
     @report_time
     def transform(self) -> None:
         """
         Apply preprocessing transformations to the raw dataset.
         """
+        data = self._raw_data.drop(labels=['input', 'text'], axis=1)
+        data.rename(columns={
+            'instruction': ColumnNames.QUESTION.value,
+            'response': ColumnNames.TARGET.value},
+            inplace=True)
+        self._data = data
 
 
 class TaskDataset(Dataset):
@@ -75,6 +92,7 @@ class TaskDataset(Dataset):
         Args:
             data (pandas.DataFrame): Original data
         """
+        self._data = data
 
     def __len__(self) -> int:
         """
@@ -83,6 +101,7 @@ class TaskDataset(Dataset):
         Returns:
             int: The number of items in the dataset
         """
+        return len(self._data)
 
     def __getitem__(self, index: int) -> tuple[str, ...]:
         """
@@ -94,6 +113,7 @@ class TaskDataset(Dataset):
         Returns:
             tuple[str, ...]: The item to be received
         """
+        return (self._data.iloc[index]['question'],)
 
     @property
     def data(self) -> DataFrame:
@@ -103,6 +123,7 @@ class TaskDataset(Dataset):
         Returns:
             pandas.DataFrame: Preprocessed DataFrame
         """
+        return self._data
 
 
 class LLMPipeline(AbstractLLMPipeline):
@@ -123,6 +144,9 @@ class LLMPipeline(AbstractLLMPipeline):
             batch_size (int): The size of the batch inside DataLoader
             device (str): The device for inference
         """
+        super().__init__(model_name, dataset, max_length, batch_size, device)
+        self._model = AutoModelForCausalLM.from_pretrained(model_name, dtype=torch.float32)
+        self._tokenizer = AutoTokenizer.from_pretrained(model_name, padding_side="left")
 
     @report_time
     def infer_sample(self, sample: tuple[str, ...]) -> str | None:

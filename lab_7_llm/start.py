@@ -8,6 +8,7 @@ from pathlib import Path
 
 from admin_utils.constants import DEVICE, GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH
 from core_utils.llm.time_decorator import report_time
+from core_utils.project.lab_settings import LabSettings
 from lab_7_llm.main import (
     LLMPipeline,
     RawDataImporter,
@@ -23,14 +24,18 @@ def main() -> None:
     Run the translation pipeline.
     """
     result = None
-    with open(Path(__file__).parent / 'settings.json', 'r', encoding='utf-8') as f:
-        settings = json.load(f)
-
-    importer = RawDataImporter(settings['parameters']['dataset'])
-    importer.obtain()
-
-    if importer.raw_data is None:
-        raise ValueError('"importer.raw_data" is None')
+    sets = LabSettings(Path(__file__).parent / "settings.json")
+    imp = RawDataImporter(hf_name=sets.parameters.dataset)
+    imp.obtain()
+    if imp.raw_data is None:
+        raise ValueError('"imp.raw_data" is None')
+    proc = RawDataPreprocessor(imp.raw_data)
+    proc.transform()
+    print(proc.data)
+    res = proc.analyze()
+    for atr, val in res.items():
+        print(f'{atr}: {val}')
+    ds = TaskDataset(proc.data.iloc[:100])
     assert result is not None, "Demo does not work correctly"
 
 
