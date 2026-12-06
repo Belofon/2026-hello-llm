@@ -35,6 +35,17 @@ def main() -> None:
     for atr, val in res.items():
         print(f'{atr}: {val}')
     ds = TaskDataset(proc.data.iloc[:100])
+    pl = LLMPipeline(sets.parameters.model, ds,
+                           GLOBAL_MAX_LENGTH, GLOBAL_BATCH_SIZE_TEST, DEVICE)
+    smp = ds[0]
+    smpinf = pl.infer_sample(smp)
+    print(f'{smp}: {smpinf}')
+    dsinf = pl.infer_dataset()
+    print(dsinf)
+    predp = Path(__file__).parent / 'dist' / 'predictions.csv'
+    predp.parent.mkdir(parents=True, exist_ok=True)
+    dsinf.to_csv(predp, index=False)
+    result = dsinf
     assert result is not None, "Demo does not work correctly"
 
 

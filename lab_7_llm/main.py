@@ -170,6 +170,16 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             pd.DataFrame: Data with predictions
         """
+        dl = DataLoader(self._dataset, batch_size=self._batch_size,
+                                shuffle=False, drop_last=False,
+                                collate_fn=lambda samples: samples)
+        pred = []
+        for b in dl:
+            pred.extend(self._infer_batch(b))
+        return DataFrame({
+            'Target': self._dataset.data['output'],
+            'Predictions': pred
+        })
 
     @torch.no_grad()
     def _infer_batch(self, sample_batch: Sequence[tuple[str, ...]]) -> list[str]:
@@ -182,6 +192,22 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             list[str]: Model predictions as strings
         """
+        txt = []
+        for smp in sample_batch:
+            if len(smp) == 1:
+                txt.append(smp[0])
+            else:
+                txt.append(" ".join(smp))
+        inp = self._tokenizer(
+            txt,
+            return_tensors="pt",
+            padding=True,
+            truncation=True,
+            max_length=self._max_length
+        ).to(self._device)
+        out = self._model.generate(**inp, max_length=self._max_length)
+        dcd = self._tokenizer.batch_decode(out, skip_special_tokens=True)
+        return [text[len(prompt) + 1:] for text, prompt in zip(dcd, txt)]
 
 
 class TaskEvaluator(AbstractTaskEvaluator):
