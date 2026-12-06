@@ -35,8 +35,13 @@ def main() -> None:
     for atr, val in res.items():
         print(f'{atr}: {val}')
     ds = TaskDataset(proc.data.iloc[:100])
-    pl = LLMPipeline(sets.parameters.model, ds,
-                           GLOBAL_MAX_LENGTH, GLOBAL_BATCH_SIZE_TEST, DEVICE)
+    pl = LLMPipeline(
+        model_name=sets.parameters.model,
+        dataset=ds,
+        max_length=GLOBAL_MAX_LENGTH,
+        batch_size=GLOBAL_BATCH_SIZE_TEST,
+        device=DEVICE,
+    )
     smp = ds[0]
     smpinf = pl.infer_sample(smp)
     print(f'{smp}: {smpinf}')
