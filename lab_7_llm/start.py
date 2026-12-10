@@ -5,7 +5,7 @@ Starter for demonstration of laboratory work.
 # pylint: disable=too-many-locals, undefined-variable, unused-import
 from pathlib import Path
 
-from admin_utils.constants import DEVICE, GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH
+from admin_utils.constants import DEVICE, GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH, GLOBAL_NUM_SAMPLES
 from core_utils.llm.time_decorator import report_time
 from core_utils.project.lab_settings import LabSettings
 from lab_7_llm.main import (
@@ -14,6 +14,7 @@ from lab_7_llm.main import (
     RawDataPreprocessor,
     TaskDataset,
 )
+
 
 @report_time
 def main() -> None:
@@ -32,7 +33,7 @@ def main() -> None:
     res = proc.analyze()
     for atr, val in res.items():
         print(f'{atr}: {val}')
-    ds = TaskDataset(proc.data.iloc[:GLOBAL_BATCH_SIZE_TEST])
+    ds = TaskDataset(proc.data.iloc[:GLOBAL_NUM_SAMPLES])
     pl = LLMPipeline(
         model_name=sets.parameters.model,
         dataset=ds,
