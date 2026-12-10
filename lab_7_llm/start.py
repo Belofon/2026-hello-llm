@@ -15,8 +15,6 @@ from lab_7_llm.main import (
     TaskDataset,
 )
 
-SAM_N = 100
-
 @report_time
 def main() -> None:
     """
@@ -34,7 +32,7 @@ def main() -> None:
     res = proc.analyze()
     for atr, val in res.items():
         print(f'{atr}: {val}')
-    ds = TaskDataset(proc.data.iloc[:SAM_N])
+    ds = TaskDataset(proc.data.iloc[:GLOBAL_BATCH_SIZE_TEST])
     pl = LLMPipeline(
         model_name=sets.parameters.model,
         dataset=ds,
