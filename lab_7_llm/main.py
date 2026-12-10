@@ -112,7 +112,7 @@ class TaskDataset(Dataset):
         Returns:
             tuple[str, ...]: The item to be received
         """
-        return self._data.iloc[index].question
+        return (self._data.iloc[index].question,)
 
     @property
     def data(self) -> DataFrame:
