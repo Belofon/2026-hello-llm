@@ -3,7 +3,6 @@ Starter for demonstration of laboratory work.
 """
 
 # pylint: disable=too-many-locals, undefined-variable, unused-import
-import json
 from pathlib import Path
 
 from admin_utils.constants import DEVICE, GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH
@@ -34,7 +33,7 @@ def main() -> None:
     res = proc.analyze()
     for atr, val in res.items():
         print(f'{atr}: {val}')
-    ds = TaskDataset(proc.data.iloc[:100])
+    ds = TaskDataset(proc.data.iloc[:len(proc._raw_data)])
     pl = LLMPipeline(
         model_name=sets.parameters.model,
         dataset=ds,

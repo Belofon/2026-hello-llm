@@ -58,12 +58,12 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         temp = temp.dropna(axis=0)
 
         return {
-            'DS samples': len(self._raw_data),
-            'DS columns': len(self._raw_data.columns),
-            'DS duplicates': int(self._raw_data.duplicated().sum()),
-            'DS empty rows': int((self._raw_data == "").any(axis=1).sum()),
-            'DS min length': int(temp['instruction'].dropna(axis=0).str.len().min()),
-            'DS max length': int(temp['instruction'].dropna(axis=0).str.len().max())
+            'dataset_number_of_samples': len(self._raw_data),
+            'dataset_columns': len(self._raw_data.columns),
+            'dataset_duplicates': int(self._raw_data.duplicated().sum()),
+            'dataset_empty_rows': int((self._raw_data == "").any(axis=1).sum()),
+            'dataset_sample_min_len': int(temp['instruction'].dropna(axis=0).str.len().min()),
+            'dataset_sample_max_len': int(temp['instruction'].dropna(axis=0).str.len().max())
         }
 
     @report_time
@@ -74,7 +74,7 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         data = self._raw_data.drop(labels=['input', 'text'], axis=1)
         data.rename(columns={
             'instruction': ColumnNames.QUESTION.value,
-            'response': ColumnNames.TARGET.value},
+            'output': ColumnNames.TARGET.value},
             inplace=True)
         self._data = data
 
@@ -112,7 +112,7 @@ class TaskDataset(Dataset):
         Returns:
             tuple[str, ...]: The item to be received
         """
-        return (self._data.iloc[index]['question'],)
+        return self._data.iloc[index].question
 
     @property
     def data(self) -> DataFrame:
@@ -174,10 +174,10 @@ class LLMPipeline(AbstractLLMPipeline):
                                 shuffle=False, drop_last=False,
                                 collate_fn=lambda samples: samples)
         pred = []
-        for b in dl:
-            pred.extend(self._infer_batch(b))
+        for bat in dl:
+            pred.extend(self._infer_batch(bat))
         return DataFrame({
-            'Target': self._dataset.data['output'],
+            'Target': self._dataset.data.target,
             'Predictions': pred
         })
 
