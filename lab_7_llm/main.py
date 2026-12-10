@@ -146,6 +146,9 @@ class LLMPipeline(AbstractLLMPipeline):
         super().__init__(model_name, dataset, max_length, batch_size, device)
         self._model = AutoModelForCausalLM.from_pretrained(model_name, dtype=torch.float32)
         self._tokenizer = AutoTokenizer.from_pretrained(model_name, padding_side="left")
+        if self._tokenizer.pad_token is None:
+            self._tokenizer.pad_token = self._tokenizer.eos_token
+            self._tokenizer.pad_token_id = self._tokenizer.eos_token_id
 
     @report_time
     def infer_sample(self, sample: tuple[str, ...]) -> str | None:
