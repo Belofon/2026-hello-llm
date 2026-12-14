@@ -147,6 +147,7 @@ class LLMPipeline(AbstractLLMPipeline):
         """
         super().__init__(model_name, dataset, max_length, batch_size, device)
         self._model = AutoModelForCausalLM.from_pretrained(model_name, dtype=torch.float32)
+        self._model.to(self._device)
         self._tokenizer = AutoTokenizer.from_pretrained(model_name, padding_side="left")
         if self._tokenizer.pad_token is None:
             self._tokenizer.pad_token = self._tokenizer.eos_token
@@ -176,8 +177,7 @@ class LLMPipeline(AbstractLLMPipeline):
             pd.DataFrame: Data with predictions
         """
         dl = DataLoader(self._dataset, batch_size=self._batch_size,
-                                shuffle=False, drop_last=False,
-                                collate_fn=lambda samples: samples)
+                                shuffle=False, drop_last=False)
         pred = []
         for bat in dl:
             pred.extend(self._infer_batch(bat))
@@ -197,12 +197,8 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             list[str]: Model predictions as strings
         """
-        txt = []
-        for smp in sample_batch:
-            if len(smp) == 1:
-                txt.append(smp[0])
-            else:
-                txt.append(" ".join(smp))
+        txt = [" ".join(fields) for fields in zip(*sample_batch)]
+
         inp = self._tokenizer(
             txt,
             return_tensors="pt",
