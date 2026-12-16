@@ -53,7 +53,7 @@ def main() -> None:
     print(dsinf)
     predp = Path(__file__).parent / 'dist' / 'predictions.csv'
     predp.parent.mkdir(parents=True, exist_ok=True)
-    dsinf.to_csv(predp, index=False)
+    dsinf.to_csv(predp, index=False, encoding="utf-8")
     result = dsinf
     assert result is not None, "Demo does not work correctly"
 
