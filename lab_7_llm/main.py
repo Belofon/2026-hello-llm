@@ -114,7 +114,8 @@ class TaskDataset(Dataset):
         Returns:
             tuple[str, ...]: The item to be received
         """
-        return (self._data.iloc[index].question,)
+        temp = self._data.iloc[index]
+        return (temp[ColumnNames.QUESTION.value],)
 
     @property
     def data(self) -> DataFrame:
@@ -182,8 +183,8 @@ class LLMPipeline(AbstractLLMPipeline):
         for bat in dl:
             pred.extend(self._infer_batch(bat))
         return DataFrame({
-            'Target': self._dataset.data.target,
-            'Predictions': pred
+            ColumnNames.TARGET.value: self._dataset.data.target,
+            ColumnNames.PREDICTION.value: pred
         })
 
     @torch.no_grad()
