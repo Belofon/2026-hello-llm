@@ -56,14 +56,14 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         """
         temp = self._raw_data.replace('', np.nan)
         temp = temp.dropna(axis=0)
-        emp = int((self._raw_data == "").any(axis=1).sum())
-        nul = int((self._raw_data.isnull()).any(axis=1).sum())
+        temp2 = self._raw_data.replace('', np.nan)
+        nul = int((temp2.isnull()).any(axis=1).sum())
 
         return {
             'dataset_number_of_samples': len(self._raw_data),
             'dataset_columns': len(self._raw_data.columns),
             'dataset_duplicates': int(self._raw_data.duplicated().sum()),
-            'dataset_empty_rows': (emp+nul),
+            'dataset_empty_rows': nul,
             'dataset_sample_min_len': int(temp['instruction'].dropna(axis=0).str.len().min()),
             'dataset_sample_max_len': int(temp['instruction'].dropna(axis=0).str.len().max())
         }
