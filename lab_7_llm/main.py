@@ -37,7 +37,7 @@ class RawDataImporter(AbstractRawDataImporter):
         Raises:
             TypeError: In case of downloaded dataset is not pd.DataFrame
         """
-        self._raw_data=load_dataset(self._hf_name, split="train").to_pandas()
+        self._raw_data = load_dataset(self._hf_name, split="train").to_pandas()
         if not isinstance(self.raw_data, DataFrame):
             raise TypeError("Not a dataframe")
 
@@ -55,9 +55,8 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
             dict: Dataset key properties
         """
         temp = self._raw_data.replace('', np.nan)
+        nul = int((temp.isnull()).any(axis=1).sum())
         temp = temp.dropna(axis=0)
-        temp2 = self._raw_data.replace('', np.nan)
-        nul = int((temp2.isnull()).any(axis=1).sum())
 
         return {
             'dataset_number_of_samples': len(self._raw_data),
@@ -183,7 +182,7 @@ class LLMPipeline(AbstractLLMPipeline):
         for bat in dl:
             pred.extend(self._infer_batch(bat))
         return DataFrame({
-            ColumnNames.TARGET.value: self._dataset.data.target,
+            ColumnNames.TARGET.value: self._dataset.data[ColumnNames.TARGET.value],
             ColumnNames.PREDICTION.value: pred
         })
 
