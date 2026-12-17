@@ -8,6 +8,7 @@ if [[ "$1" == "public" ]]; then
     "core_utils"
     "seminars"
     "lab_7_llm"
+    "lab_8_analysis"
   )
 else
   DIRS_TO_CHECK=(
@@ -53,7 +54,11 @@ python -m black "${DIRS_TO_CHECK[@]}"
 
 isort .
 
-python -m pylint "${DIRS_TO_CHECK[@]}"
+if [[ "$1" == "public" ]]; then
+  fiplconfig.check_lint --repository-type public
+else
+  python -m pylint "${DIRS_TO_CHECK[@]}"
+fi
 
 rm -rf .mypy_cache
 mypy "${DIRS_TO_CHECK[@]}"
