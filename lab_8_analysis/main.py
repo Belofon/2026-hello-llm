@@ -5,7 +5,7 @@ Working with Large Language Models.
 """
 
 # pylint: disable=too-few-public-methods, undefined-variable, too-many-arguments, super-init-not-called, duplicate-code, too-many-locals, unused-argument
-from typing import Any, Iterable, Sequence
+from pathlib import Path
 
 
 def remove_tokens_from_text(
@@ -133,9 +133,7 @@ class LLMPipeline(AbstractLLMPipeline):
             dict: Properties of a model
         """
 
-    def analyze_attention(
-        self, text: str = ATTENTION_PROBE_TEXT, layer: int = 0, head: int = 0
-    ) -> list[dict]:
+    def analyze_attention(self, text: str, layer: int = 0, head: int = 0) -> list[dict]:
         """
         Analyze one attention head: save its heatmap and return top pairs.
 
@@ -156,16 +154,13 @@ class LLMPipeline(AbstractLLMPipeline):
                 pairs, sorted by attention descending.
         """
 
-    def analyze_token_importance(
-        self, text: str = ATTENTION_PROBE_TEXT, top_k: int = TOKEN_IMPORTANCE_TOP_K
-    ) -> list[dict]:
+    def analyze_token_importance(self, text: str, top_k: int) -> list[dict]:
         """
         Average attention over all layers and heads and rank tokens by importance.
 
         Importance of a token is the mean attention it receives from all queries
         (the column mean of the averaged attention matrix). Special tokens are
-        excluded from the ranking. The importance bar chart is saved to
-        ``TOKEN_IMPORTANCE_PATH``.
+        excluded from the ranking.
 
         Args:
             text (str, optional): Text to analyze. Defaults to ATTENTION_PROBE_TEXT.
